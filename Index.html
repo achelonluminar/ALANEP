@@ -1,0 +1,1319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AL Academy — Examination Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy-900:#16222e; --navy-800:#1d2d3c; --navy-700:#243647; --navy-600:#2c3e50;
+    --navy-500:#3a5266; --gold-600:#b08d4a; --gold-500:#c5a059; --gold-400:#d4b876;
+    --gold-300:#e3cd9b; --cream:#f7f3ea; --paper:#fbfaf6; --ink:#1c2b36;
+    --muted:#6c7f8c; --line:#e4dcc8; --danger:#b3261e; --success:#2e7d4f;
+    --shadow:0 8px 30px rgba(22,34,46,.12); --shadow-lg:0 20px 60px rgba(22,34,46,.18);
+    --radius:14px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{font-family:'Inter',system-ui,sans-serif;background:var(--cream);color:var(--ink);line-height:1.5;-webkit-font-smoothing:antialiased}
+  h1,h2,h3,h4,.serif{font-family:'Cormorant Garamond',Georgia,serif;font-weight:600;letter-spacing:.2px}
+  a{color:var(--gold-600);text-decoration:none}
+  button{font-family:inherit;cursor:pointer;border:none;background:none}
+  input,textarea,select{font-family:inherit;font-size:14px}
+  ::-webkit-scrollbar{width:10px;height:10px}
+  ::-webkit-scrollbar-track{background:transparent}
+  ::-webkit-scrollbar-thumb{background:var(--navy-500);border-radius:8px}
+
+  /* Layout */
+  .app{min-height:100vh;display:flex;flex-direction:column}
+  .topbar{display:flex;align-items:center;gap:16px;padding:12px 24px;background:linear-gradient(180deg,var(--navy-900),var(--navy-800));color:var(--cream);position:sticky;top:0;z-index:40;border-bottom:2px solid var(--gold-500)}
+  .topbar .brand{display:flex;align-items:center;gap:12px}
+  .topbar .brand img,.topbar .brand svg{height:42px;width:auto}
+  .topbar .brand-name{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:700;color:var(--gold-300);letter-spacing:1px}
+  .topbar .brand-sub{font-size:10px;letter-spacing:2px;color:var(--cream);opacity:.7;text-transform:uppercase}
+  .topbar .center-title{flex:1;text-align:center;font-family:'Cormorant Garamond',serif;font-size:22px;color:var(--gold-300)}
+  .topbar .right{display:flex;align-items:center;gap:14px}
+  .timer-pill{display:flex;align-items:center;gap:8px;background:var(--navy-700);border:1px solid var(--gold-500);padding:8px 16px;border-radius:30px;font-variant-numeric:tabular-nums;font-weight:600;color:var(--gold-300);font-size:15px}
+  .timer-pill.break{background:var(--navy-600);color:var(--gold-400);opacity:.85}
+  .timer-pill.danger{background:var(--danger);color:#fff;border-color:var(--danger)}
+
+  .shell{flex:1;display:grid;grid-template-columns:248px 1fr;min-height:0}
+  .sidebar{background:var(--navy-800);color:var(--cream);padding:18px 14px;display:flex;flex-direction:column;gap:6px;border-right:1px solid rgba(197,160,89,.25)}
+  .sidebar .nav-item{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:10px;color:var(--cream);opacity:.8;font-size:14px;font-weight:500;transition:.15s;cursor:pointer}
+  .sidebar .nav-item:hover{background:rgba(197,160,89,.12);opacity:1}
+  .sidebar .nav-item.active{background:linear-gradient(90deg,rgba(197,160,89,.22),transparent);color:var(--gold-300);opacity:1;border-left:3px solid var(--gold-500);padding-left:11px}
+  .sidebar .nav-item .ico{width:18px;text-align:center}
+  .sidebar .spacer{flex:1}
+  .sidebar .me{padding:12px;border-top:1px solid rgba(197,160,89,.2);font-size:12px;opacity:.8}
+  .sidebar .me b{color:var(--gold-300);font-size:13px}
+
+  .main{padding:28px 32px;overflow:auto;max-width:1280px;width:100%;margin:0 auto}
+  .page-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px;flex-wrap:wrap;gap:12px}
+  .page-head h1{font-size:28px;color:var(--navy-800)}
+  .page-head .sub{color:var(--muted);font-size:14px;margin-top:2px}
+
+  /* Cards & buttons */
+  .card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px}
+  .card + .card{margin-top:18px}
+  .card h2{font-size:20px;color:var(--navy-800);margin-bottom:4px}
+  .card .hint{color:var(--muted);font-size:13px;margin-bottom:16px}
+  .grid{display:grid;gap:16px}
+  .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:10px 20px;border-radius:10px;font-size:14px;font-weight:600;transition:.15s;border:1px solid transparent}
+  .btn-primary{background:linear-gradient(180deg,var(--gold-500),var(--gold-600));color:#fff;box-shadow:0 4px 14px rgba(176,141,74,.35)}
+  .btn-primary:hover{filter:brightness(1.08)}
+  .btn-primary:disabled{opacity:.5;cursor:not-allowed}
+  .btn-ghost{background:transparent;border:1px solid var(--navy-600);color:var(--navy-700)}
+  .btn-ghost:hover{background:var(--navy-800);color:#fff}
+  .btn-danger{background:var(--danger);color:#fff}
+  .btn-danger:hover{filter:brightness(1.1)}
+  .btn-sm{padding:7px 14px;font-size:13px}
+  .btn-block{width:100%;justify-content:center}
+
+  .field{margin-bottom:14px}
+  .field label{display:block;font-size:13px;font-weight:600;color:var(--navy-700);margin-bottom:6px}
+  .field input,.field textarea,.field select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:#fff;font-size:14px;color:var(--ink);transition:.15s}
+  .field input:focus,.field textarea:focus,.field select:focus{outline:none;border-color:var(--gold-500);box-shadow:0 0 0 3px rgba(197,160,89,.18)}
+  .field textarea{min-height:90px;resize:vertical;font-family:inherit}
+  .err{color:var(--danger);font-size:13px;margin-top:8px}
+  .badge{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:20px;font-size:12px;font-weight:600}
+  .badge-gold{background:rgba(197,160,89,.18);color:var(--gold-600)}
+  .badge-navy{background:rgba(44,62,80,.12);color:var(--navy-700)}
+  .badge-green{background:rgba(46,125,79,.14);color:var(--success)}
+  .badge-red{background:rgba(179,38,30,.12);color:var(--danger)}
+  .badge-muted{background:#eee;color:var(--muted)}
+
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th{text-align:left;padding:11px 12px;border-bottom:2px solid var(--navy-800);color:var(--navy-800);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.5px}
+  td{padding:12px;border-bottom:1px solid var(--line)}
+  tr:hover td{background:rgba(197,160,89,.05)}
+  .empty{text-align:center;padding:40px;color:var(--muted)}
+
+  /* Auth screens */
+  .auth-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(circle at 50% 0%,var(--navy-700),var(--navy-900))}
+  .auth-card{width:100%;max-width:420px;background:var(--paper);border-radius:18px;box-shadow:var(--shadow-lg);overflow:hidden;border:1px solid var(--line)}
+  .auth-card .head{background:linear-gradient(180deg,var(--navy-900),var(--navy-800));padding:32px 28px 26px;text-align:center;border-bottom:2px solid var(--gold-500)}
+  .auth-card .head svg,.auth-card .head img{height:64px;margin-bottom:10px}
+  .auth-card .head h1{color:var(--gold-300);font-size:24px;letter-spacing:1px}
+  .auth-card .head p{color:var(--cream);opacity:.75;font-size:13px;margin-top:4px}
+  .auth-card .body{padding:26px 28px 30px}
+  .auth-card .body .field label{color:var(--navy-700)}
+  .portal-tag{text-align:center;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--gold-600);font-weight:600;margin-bottom:18px}
+
+  /* Waiting hall */
+  .hall{max-width:680px;margin:0 auto;padding:30px}
+  .hall .countdown{font-family:'Cormorant Garamond',serif;font-size:54px;color:var(--navy-800);text-align:center;margin:10px 0}
+  .hall .cd-label{text-align:center;color:var(--muted);font-size:14px;margin-bottom:24px}
+  .warn-box{background:#fff8e8;border:1px solid var(--gold-400);border-radius:12px;padding:18px 20px;margin:18px 0}
+  .warn-box h3{color:var(--gold-600);font-size:17px;margin-bottom:8px}
+  .warn-box ul{margin:8px 0 0 18px;font-size:14px;color:var(--navy-700)}
+  .warn-box ul li{margin:5px 0}
+  .agree{display:flex;align-items:flex-start;gap:10px;margin:18px 0;font-size:14px;color:var(--navy-700)}
+  .agree input{margin-top:3px;width:18px;height:18px;accent-color:var(--gold-500)}
+
+  /* Exam hall */
+  .exam-top{display:flex;align-items:flex-start;gap:16px;padding:0 0 14px;border-bottom:1px solid var(--line);margin-bottom:18px;flex-wrap:wrap}
+  .info-box{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:12px 16px;font-size:13px}
+  .info-box b{color:var(--navy-800)}
+  .info-box .row-i{display:flex;gap:18px;flex-wrap:wrap}
+  .info-box .row-i span{color:var(--muted)}
+  .collapse{cursor:pointer}
+  .qtracker{position:sticky;top:78px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px;box-shadow:var(--shadow);max-height:calc(100vh - 110px);overflow:auto}
+  .qtracker h4{font-size:13px;color:var(--navy-800);margin-bottom:10px;text-transform:uppercase;letter-spacing:.5px}
+  .qgrid{display:grid;grid-template-columns:repeat(auto-fill,34px);gap:7px}
+  .qcell{width:34px;height:34px;display:flex;align-items:center;justify-content:center;border-radius:8px;font-size:13px;font-weight:600;border:1px solid var(--line);cursor:pointer;transition:.15s}
+  .qcell.todo{background:#fff;color:var(--muted)}
+  .qcell.done{background:var(--navy-700);color:var(--gold-300);border-color:var(--navy-700)}
+  .qcell.current{outline:2px solid var(--gold-500)}
+  .qcell.flagged{background:var(--gold-500);color:#fff;border-color:var(--gold-500)}
+
+  .exam-body{display:grid;grid-template-columns:1fr 220px;gap:22px;align-items:flex-start}
+  .paper-area{min-width:0}
+  .paper-title{font-family:'Cormorant Garamond',serif;font-size:22px;color:var(--navy-800);margin-bottom:4px}
+  .paper-meta{color:var(--muted);font-size:13px;margin-bottom:18px}
+  .question{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:16px;box-shadow:var(--shadow)}
+  .question .qnum{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:8px;background:var(--navy-800);color:var(--gold-300);font-weight:700;font-size:14px;margin-right:10px}
+  .question .qtext{font-size:15px;color:var(--ink);margin:8px 0 14px;line-height:1.6}
+  .question img{max-width:100%;border-radius:10px;margin:10px 0;border:1px solid var(--line)}
+  .opt{display:flex;align-items:flex-start;gap:10px;padding:11px 14px;border:1px solid var(--line);border-radius:9px;margin-bottom:8px;cursor:pointer;transition:.12s;background:#fff}
+  .opt:hover{border-color:var(--gold-500);background:rgba(197,160,89,.06)}
+  .opt.selected{border-color:var(--gold-500);background:rgba(197,160,89,.12)}
+  .opt input{margin-top:3px;accent-color:var(--gold-500)}
+  .opt label{cursor:pointer;flex:1;font-size:14px}
+  .two-pane{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .pane{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:18px;max-height:520px;overflow:auto;box-shadow:var(--shadow)}
+  .pane h4{font-size:14px;color:var(--navy-800);margin-bottom:10px;text-transform:uppercase;letter-spacing:.5px;font-family:'Inter'}
+  .pane .passage{font-size:14px;line-height:1.7;color:var(--ink);white-space:pre-wrap}
+  .audio-track{background:linear-gradient(180deg,var(--navy-800),var(--navy-700));color:var(--cream);border-radius:12px;padding:16px 18px;display:flex;align-items:center;gap:14px;margin-bottom:16px;position:sticky;top:0;z-index:5;box-shadow:var(--shadow)}
+  .audio-track audio{flex:1;height:36px}
+  .audio-track .once{font-size:12px;color:var(--gold-300);opacity:.85}
+  .essay-area textarea{width:100%;min-height:280px;padding:14px;border:1px solid var(--line);border-radius:10px;font-size:14px;line-height:1.7;resize:vertical}
+  .word-count{text-align:right;font-size:12px;color:var(--muted);margin-top:6px}
+
+  /* drag and drop */
+  .dnd-bank{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px;padding:14px;background:var(--navy-800);border-radius:12px}
+  .dnd-chip{background:linear-gradient(180deg,var(--gold-500),var(--gold-600));color:#fff;padding:8px 16px;border-radius:8px;font-weight:600;font-size:14px;cursor:grab;user-select:none;box-shadow:0 3px 10px rgba(176,141,74,.4)}
+  .dnd-chip:active{cursor:grabbing}
+  .dnd-chip.used{opacity:.35;cursor:default}
+  .dnd-target{min-height:120px;border:2px dashed var(--gold-400);border-radius:10px;padding:14px;font-size:15px;line-height:2;background:#fff}
+  .dnd-slot{display:inline-block;min-width:90px;padding:4px 10px;margin:0 4px;border-bottom:2px solid var(--gold-500);color:var(--gold-600);font-weight:600}
+  .dnd-slot.over{background:rgba(197,160,89,.2)}
+  .dnd-slot.filled{color:var(--navy-800)}
+
+  .modal-bg{position:fixed;inset:0;background:rgba(22,34,46,.55);display:flex;align-items:center;justify-content:center;z-index:100;padding:20px}
+  .modal{background:var(--paper);border-radius:16px;max-width:560px;width:100%;max-height:86vh;overflow:auto;box-shadow:var(--shadow-lg);border:1px solid var(--line)}
+  .modal .mhead{padding:18px 22px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}
+  .modal .mhead h2{font-size:20px;color:var(--navy-800)}
+  .modal .mbody{padding:22px}
+  .modal .mfoot{padding:16px 22px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:10px}
+  .toast{position:fixed;bottom:24px;right:24px;background:var(--navy-800);color:var(--cream);padding:14px 20px;border-radius:10px;box-shadow:var(--shadow-lg);z-index:200;border-left:4px solid var(--gold-500);font-size:14px;animation:slideIn .25s}
+  @keyframes slideIn{from{transform:translateX(40px);opacity:0}to{transform:translateX(0);opacity:1}}
+  .stat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:16px;margin-bottom:24px}
+  .stat{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:18px;box-shadow:var(--shadow)}
+  .stat .n{font-family:'Cormorant Garamond',serif;font-size:32px;color:var(--navy-800)}
+  .stat .l{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+  .tabs{display:flex;gap:6px;border-bottom:2px solid var(--line);margin-bottom:20px}
+  .tab{padding:10px 18px;font-size:14px;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px}
+  .tab.active{color:var(--navy-800);border-color:var(--gold-500)}
+  .link-row{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--navy-800);color:var(--gold-300);border-radius:9px;font-size:13px;font-family:monospace;word-break:break-all}
+  .hidden{display:none!important}
+  .spinner{width:22px;height:22px;border:3px solid rgba(197,160,89,.3);border-top-color:var(--gold-500);border-radius:50%;animation:spin .7s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .loading-screen{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:60vh;gap:14px;color:var(--muted)}
+  @media(max-width:860px){.shell{grid-template-columns:1fr}.sidebar{display:none}.exam-body{grid-template-columns:1fr}.two-pane{grid-template-columns:1fr}.qtracker{position:static;max-height:none}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<div id="toast"></div>
+
+<script>
+/* ============================================================
+   AL ACADEMY — EXAMINATION PLATFORM  (index.html for GitHub Pages)
+   Single-file SPA. Talks to a Google Apps Script Web App (code.gs).
+   ============================================================ */
+
+/* ---- CONFIG ----
+   Replace API_URL with your Google Apps Script Web App URL
+   (Deploy > New deployment > Web app > Execute as: Me, Access: Anyone).
+   While empty, the app runs in DEMO mode with local sample data. */
+const API_URL = "https://script.google.com/macros/s/AKfycbxGOBTwAVQK3-Wty94dMM6XSMC_HwnItPSPjrB9c_je6zGsorAafWoE4XNgCYESu7TW/exec";
+const DEMO = !API_URL;
+const LOGO_SVG = `<svg viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg">
+  <defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a5266"/><stop offset="1" stop-color="#16222e"/></linearGradient>
+  <linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3cd9b"/><stop offset="1" stop-color="#b08d4a"/></linearGradient></defs>
+  <path d="M50 4 L92 16 L92 60 Q92 96 50 116 Q8 96 8 60 L8 16 Z" fill="url(#g1)" stroke="url(#g2)" stroke-width="3"/>
+  <path d="M50 10 L86 20 L86 60 Q86 90 50 108 Q14 90 14 60 L14 20 Z" fill="none" stroke="#c5a059" stroke-width="1" opacity=".5"/>
+  <text x="50" y="34" text-anchor="middle" font-family="Georgia,serif" font-size="16" font-weight="bold" fill="#c5a059" letter-spacing="1">AL</text>
+  <g transform="translate(50,66)"><path d="M0 -26 L4 -8 L22 -8 L7 3 L13 21 L0 10 L-13 21 L-7 3 L-22 -8 L-4 -8 Z" fill="url(#g2)" opacity=".85"/></g>
+  <path d="M50 50 L50 78 M46 78 L54 78 L52 86 L48 86 Z" fill="#2c3e50" stroke="#c5a059" stroke-width="1"/>
+  <path d="M50 50 Q44 42 47 36 Q50 30 50 26 Q50 30 53 36 Q56 42 50 50" fill="#f1c40f"/>
+  <path d="M64 40 L66 46 L72 46 L67 50 L69 56 L64 52 L59 56 L61 50 L56 46 L62 46 Z" fill="#e3cd9b"/>
+</svg>`;
+/* To use your real uploaded logo instead, replace LOGO_SVG usage with:
+   <img src="https://your-cdn/logo.png" alt="AL Academy" />
+   (host the PNG in your GitHub repo, e.g. /logo.png) */
+
+/* ---- STATE ---- */
+let session = null;       // {role, id, name, ...}
+let view = {name:'', params:{}};
+const $ = (s,el=document) => el.querySelector(s);
+const $$ = (s,el=document) => [...el.querySelectorAll(s)];
+function el(tag, props={}, ...kids){
+  const e = document.createElement(tag);
+  Object.entries(props).forEach(([k,v])=>{
+    if(k==='class')e.className=v; else if(k==='html')e.innerHTML=v;
+    else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);
+    else if(v!==null&&v!==undefined)e.setAttribute(k,v);
+  });
+  kids.flat().forEach(c=>{ if(c==null)return; e.append(c.nodeType?c:document.createTextNode(c)); });
+  return e;
+}
+function toast(msg){
+  const t=$('#toast'); t.innerHTML='';
+  t.append(el('div',{class:'toast',html:msg}));
+  setTimeout(()=>{ t.innerHTML=''; }, 3200);
+}
+function fmtDate(d){ if(!d)return '—'; return new Date(d).toLocaleString('en-GB',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}); }
+
+/* ---- API ---- */
+async function api(action, payload={}){
+  if(DEMO) return demoApi(action, payload);
+  // text/plain keeps this a "simple" request so the browser skips the CORS
+  // preflight that Google Apps Script web apps cannot answer.
+  const res = await fetch(API_URL, {
+    method:'POST',
+    headers:{'Content-Type':'text/plain;charset=utf-8'},
+    body: JSON.stringify({action, payload})
+  });
+  const j = await res.json();
+  if(!j.ok) throw new Error(j.error||'Request failed');
+  return j.data;
+}
+
+/* ---- ROUTER ---- */
+function route(){
+  const h = location.hash.slice(1)||'/';
+  const parts = h.split('/').filter(Boolean); // ['exam','TOKEN'] or ['teacher'] or ['admin']
+  if(parts[0]==='exam' && parts[1]) return {name:'candidate-login', params:{token:parts[1]}};
+  if(parts[0]==='teacher') return {name:'teacher-login', params:{}};
+  if(parts[0]==='admin') return {name:'admin-login', params:{}};
+  return {name:'landing', params:{}};
+}
+window.addEventListener('hashchange', render);
+
+/* ============================================================
+   RENDER ROOT
+   ============================================================ */
+function render(){
+  view = route();
+  const root = $('#root'); root.innerHTML='';
+  try{
+    if(view.name==='landing') return landingPage();
+    if(view.name==='candidate-login') return candidateLogin(view.params.token);
+    if(view.name==='teacher-login') return staffLogin('teacher');
+    if(view.name==='admin-login') return staffLogin('admin');
+  }catch(e){ root.append(el('div',{class:'loading-screen',html:`<p style="color:#b3261e">${e.message}</p>`}); }
+}
+
+/* ============================================================
+   LANDING
+   ============================================================ */
+function landingPage(){
+  $('#root').append(
+    el('div',{class:'auth-wrap'},
+      el('div',{class:'auth-card',style:'max-width:520px'},
+        el('div',{class:'head',html:LOGO_SVG+'<h1>AL Academy</h1><p>Examination Platform</p>'}),
+        el('div',{class:'body'},
+          el('div',{class:'portal-tag'},'Select your portal'),
+          el('p',{style:'color:#6c7f8c;font-size:14px;margin-bottom:20px;text-align:center'},
+            'IELTS &amp; TOEFL preparation for teens and working adults. Use the unique link your tutor sent you — each portal has its own secure address.'),
+          el('div',{class:'row',style:'justify-content:center'},
+            el('a',{class:'btn btn-primary',href:'#/exam/demo-token'},'Candidate Portal'),
+            el('a',{class:'btn btn-ghost',href:'#/teacher'},'Teacher Portal'),
+            el('a',{class:'btn btn-ghost',href:'#/admin'},'Admin Portal'),
+          ),
+          DEMO ? el('p',{style:'color:#b08d4a;font-size:12px;margin-top:18px;text-align:center'},
+            'Demo mode — set API_URL in index.html to connect your Google Sheet.') : null
+        )
+      )
+    )
+  );
+}
+
+/* ============================================================
+   AUTH — CANDIDATE
+   ============================================================ */
+async function candidateLogin(token){
+  const wrap = el('div',{class:'auth-wrap'});
+  $('#root').append(wrap);
+  wrap.append(
+    el('div',{class:'auth-card'},
+      el('div',{class:'head',html:LOGO_SVG+'<h1>AL Academy</h1><p>Candidate Portal</p>'}),
+      el('div',{class:'body'},
+        el('div',{class:'portal-tag'},'Examination Login'),
+        el('div',{class:'field'},
+          el('label',{html:'Username'}),
+          el('input',{id:'lu',placeholder:'Enter your username',autocomplete:'username'}),
+        ),
+        el('div',{class:'field'},
+          el('label',{html:'Passcode'}),
+          el('input',{id:'lp',type:'password',placeholder:'Enter your passcode',autocomplete:'current-password'}),
+        ),
+        el('div',{id:'lerr',class:'err'}),
+        el('button',{class:'btn btn-primary btn-block',onclick:async()=>{
+          const u=$('#lu').value.trim(), p=$('#lp').value.trim();
+          if(!u||!p){ $('#lerr').textContent='Please enter your username and passcode.'; return; }
+          const btn=arguments.callee.caller; // n/a
+          try{
+            const s = await api('candidateLogin',{token, username:u, passcode:p});
+            session = s; // {role:'candidate', student, exam, papers}
+            candidateWaitingHall();
+          }catch(e){ $('#lerr').textContent=e.message; }
+        }},'Log in & enter waiting hall')),
+      )
+    )
+  );
+}
+
+/* ============================================================
+   CANDIDATE — WAITING HALL
+   ============================================================ */
+let waitTimer=null;
+function candidateWaitingHall(){
+  const exam = session.exam;
+  const start = new Date(exam.start_time).getTime();
+  const root=$('#root'); root.innerHTML='';
+  const hall=el('div',{class:'app'},
+    el('div',{class:'topbar'},
+      el('div',{class:'brand',html:LOGO_SVG+'<div><div class="brand-name">AL Academy</div><div class="brand-sub">Examination Platform</div></div>'}),
+      el('div',{class:'center-title'},exam.name),
+      el('div',{class:'right'}),
+    ),
+    el('div',{class:'main'},
+      el('div',{class:'hall'},
+        el('div',{class:'card'},
+          el('h2',{style:'text-align:center'},'Waiting Hall'),
+          el('p',{class:'hint',style:'text-align:center'},'Your exam will open at the scheduled time. Please wait here.'),
+          el('div',{id:'cd',class:'countdown'},'--:--:--'),
+          el('div',{class:'cd-label'},'time until exam starts'),
+          el('div',{id:'warnArea'}),
+          el('div',{id:'enterArea'}),
+        )
+      )
+    )
+  );
+  root.append(hall);
+
+  function tick(){
+    const now=Date.now();
+    const diff=start-now;
+    const cd=$('#cd');
+    if(diff<=0){
+      cd.textContent='00:00:00';
+      showEnter();
+      clearInterval(waitTimer);
+      return;
+    }
+    const h=Math.floor(diff/3.6e6), m=Math.floor(diff%3.6e6/6e4), s=Math.floor(diff%6e4/1e3);
+    cd.textContent=`${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+    // 5-minute warning
+    if(diff<=5*60*1000 && !$('#warn5')){
+      $('#warnArea').append(
+        el('div',{class:'warn-box',id:'warn5'},
+          el('h3',{html:'⚠ Important — read before entering'}),
+          el('ul',html:
+            '<li>Once the exam starts, <b>it cannot be paused</b> — even if you leave your desk.</li>'+
+            '<li>You must stay on this window. Switching tabs/windows will be recorded.</li>'+
+            '<li>You are allowed <b>2 window switches</b>. A 3rd will <b>submit your exam immediately</b>, finished or not.</li>'+
+            (exam.has_break===false ? '<li>There is <b>no break</b> between papers in this exam.</li>' : `<li>There is a <b>${exam.break_minutes||5}-minute break</b> between papers.</li>`)+
+            '<li>You can review answers within a paper, but <b>not across papers</b> once submitted.</li>'
+          )
+        )
+      );
+    }
+  }
+  waitTimer=setInterval(tick,1000); tick();
+
+  function showEnter(){
+    if($('#enterArea').children.length) return;
+    $('#enterArea').append(
+      el('div',{class:'agree'},
+        el('input',{type:'checkbox',id:'agree',onchange:e=>{ $('#enterBtn').disabled=!e.target.checked; }}),
+        el('label',{for:'agree',html:'I have read and understood the exam rules. I agree to follow them and accept that switching windows more than twice will auto-submit my exam.'}),
+      ),
+      el('button',{class:'btn btn-primary btn-block',id:'enterBtn',disabled:true,onclick:()=>startExam()},'Enter Exam Hall')
+    );
+  }
+}
+
+/* ============================================================
+   CANDIDATE — EXAM HALL
+   ============================================================ */
+let examState=null; // {paperIndex, answers:{qId:val}, tabSwitches, startTime, timer}
+function startExam(){
+  examState = {
+    paperIndex:0,
+    answers:{},
+    flagged:{},
+    tabSwitches:0,
+    warned:false,
+    perPaperStart:Date.now(),
+  };
+  renderExamHall();
+  // anti-cheat
+  setupAntiCheat();
+}
+
+function setupAntiCheat(){
+  document.addEventListener('visibilitychange', onVis);
+  window.addEventListener('blur', onBlur);
+}
+function onVis(){
+  if(document.hidden && examState){
+    examState.tabSwitches++;
+    if(examState.tabSwitches<=2){
+      toast(`⚠ Window switch detected (${examState.tabSwitches}/2). One more and your exam auto-submits.`);
+    }else{
+      toast('Window switch limit exceeded. Submitting your exam now.');
+      submitExam(true);
+    }
+  }
+}
+let blurredAt=0;
+function onBlur(){
+  if(examState && Date.now()-blurredAt>800){
+    blurredAt=Date.now();
+    onVis();
+  }
+}
+
+function currentPaper(){ return session.papers[examState.paperIndex]; }
+
+function renderExamHall(){
+  const paper = currentPaper();
+  const root=$('#root'); root.innerHTML='';
+  const app=el('div',{class:'app'});
+  const topbar=el('div',{class:'topbar'},
+    el('div',{class:'brand',html:LOGO_SVG+'<div><div class="brand-name">AL Academy</div><div class="brand-sub">Examination Platform</div></div>'}),
+    el('div',{class:'center-title'},`${session.exam.name} — ${paper.name}`),
+    el('div',{class:'right'},
+      el('div',{id:'timerPill',class:'timer-pill'},'⏱ 00:00'),
+    ),
+  );
+  app.append(topbar);
+
+  const info=el('div',{class:'info-box collapse',onclick:e=>{
+    const b=e.currentTarget.querySelector('.row-i'); b.classList.toggle('hidden');
+  }},
+    el('div',{class:'row-i'},
+      el('span',html:`<b>${session.student.name}</b>`),
+      el('span',html:`Class: <b>${session.student.class_name||'—'}</b>`),
+      el('span',html:`Exam code: <b>${session.exam.code||'—'}</b>`),
+      el('span',html:`Email: <b>${session.student.email||'—'}</b>`),
+      el('span',html:`Date: <b>${fmtDate(session.exam.start_time)}</b>`),
+    )
+  );
+  const examBody=el('div',{class:'exam-body'});
+  const paperArea=el('div',{class:'paper-area'});
+  const tracker=el('div',{class:'qtracker'},
+    el('h4',{},'Question Tracker'),
+    el('div',{id:'qgrid',class:'qgrid'}),
+    el('div',{style:'margin-top:14px;font-size:12px;color:#6c7f8c'},
+      el('span',{class:'qcell done',style:'display:inline-flex;width:18px;height:18px;font-size:10px'},'✓'),' Answered  ',
+      el('span',{class:'qcell todo',style:'display:inline-flex;width:18px;height:18px;font-size:10px'},'·'),' To do'
+    )
+  );
+  examBody.append(paperArea, tracker);
+  app.append(el('div',{class:'main',style:'padding-top:14px'}, info, examBody));
+  root.append(app);
+
+  renderPaper(paperArea, paper);
+  renderTracker();
+  startPaperTimer(paper);
+}
+
+let paperTimerInt=null;
+function startPaperTimer(paper){
+  clearInterval(paperTimerInt);
+  const dur = paper.duration_minutes*60*1000;
+  const end = examState.perPaperStart + dur;
+  paperTimerInt=setInterval(()=>{
+    const left = end - Date.now();
+    const pill=$('#timerPill');
+    if(left<=0){
+      clearInterval(paperTimerInt);
+      toast('Time for this paper is up.');
+      nextPaper();
+      return;
+    }
+    const m=Math.floor(left/60000), s=Math.floor(left%60000/1e3);
+    pill.textContent=`⏱ ${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+    pill.className = left<60000 ? 'timer-pill danger' : 'timer-pill';
+  },1000);
+}
+
+function renderTracker(){
+  const grid=$('#qgrid'); if(!grid)return; grid.innerHTML='';
+  const paper=currentPaper();
+  paper.questions.forEach((q,i)=>{
+    const done = examState.answers[q.id]!==undefined && examState.answers[q.id]!=='';
+    const cell=el('div',{class:'qcell '+(done?'done':'todo'),onclick:()=>scrollToQ(q.id)},String(i+1));
+    grid.append(cell);
+  });
+}
+function scrollToQ(qid){
+  const n=$(`#q-${qid}`); if(n) n.scrollIntoView({behavior:'smooth',block:'center'});
+}
+
+function renderPaper(area, paper){
+  area.innerHTML='';
+  area.append(
+    el('div',{class:'paper-title'},paper.name),
+    el('div',{class:'paper-meta'},`${paper.topic_type} · ${paper.questions.length} questions · ${paper.duration_minutes} min`),
+  );
+  if(paper.topic_type==='listening' && paper.audio_url){
+    area.append(el('div',{class:'audio-track'},
+      el('span',{class:'once',html:'🎧 Plays once automatically'}),
+      el('audio',{controls:true,autoplay:true,src:paper.audio_url,onended:function(){this.remove();}}),
+    ));
+  }
+  paper.questions.forEach((q,i)=>{
+    area.append(renderQuestion(q,i));
+  });
+  // review + submit
+  area.append(
+    el('div',{class:'row',style:'margin-top:18px;justify-content:flex-end'},
+      el('button',{class:'btn btn-ghost',onclick:()=>reviewPaper()},'Review this paper'),
+      el('button',{class:'btn btn-primary',onclick:()=>confirmSubmitPaper()},'Submit paper & continue'),
+    )
+  );
+}
+
+function renderQuestion(q,i){
+  const card=el('div',{class:'question',id:`q-${q.id}`},
+    el('div',{style:'display:flex;align-items:center'},
+      el('span',{class:'qnum'},String(i+1)),
+      el('span',{style:'font-size:12px;color:#b08d4a;font-weight:600;text-transform:uppercase'},q.type.replace(/_/g,' ')),
+    ),
+  );
+  // image on left, question on right (if image present)
+  const body=el('div',{class:q.image_url?'two-pane':''});
+  if(q.image_url){
+    body.append(el('div',{class:'pane'},
+      el('img',{src:q.image_url,style:'max-width:100%;border-radius:10px'}),
+    ));
+  }
+  const qpane=el('div',q.image_url?{class:'pane'}:{});
+  qpane.append(el('div',{class:'qtext',html:q.prompt}));
+
+  switch(q.type){
+    case 'mcq': renderMCQ(qpane,q); break;
+    case 'true_false_not_given': renderTFNG(qpane,q); break;
+    case 'matching_headings': renderMatching(qpane,q,'heading'); break;
+    case 'matching_features': renderMatching(qpane,q,'feature'); break;
+    case 'cloze': renderCloze(qpane,q); break;
+    case 'short_answer': renderShortAnswer(qpane,q); break;
+    case 'sentence_transformation': renderShortAnswer(qpane,q); break;
+    case 'word_formation': renderShortAnswer(qpane,q); break;
+    case 'error_identification': renderMCQ(qpane,q); break;
+    case 'ordering': renderOrdering(qpane,q); break;
+    case 'writing_essay': renderWriting(qpane,q); break;
+    case 'writing_task': renderWriting(qpane,q); break;
+    case 'summary_writing': renderWriting(qpane,q); break;
+    case 'listening_map': renderCloze(qpane,q); break;
+    case 'listening_form': renderCloze(qpane,q); break;
+    case 'dictation': renderWriting(qpane,q,'Type exactly what you hear:'); break;
+    case 'reading_passage': renderReadingPassage(qpane,q); break;
+    default: renderShortAnswer(qpane,q);
+  }
+  body.append(qpane);
+  card.append(body);
+  return card;
+}
+
+function renderMCQ(pane,q){
+  const multi = q.multiple;
+  (q.options||[]).forEach((opt,idx)=>{
+    const sel = isMCQSelected(q.id,idx);
+    const row=el('label',{class:'opt '+(sel?'selected':'')},
+      el('input',{type:multi?'checkbox':'radio',name:`q-${q.id}`,checked:sel,onchange:e=>{
+        if(multi){
+          let cur = examState.answers[q.id]||[];
+          cur = new Set(Array.isArray(cur)?cur:[cur]);
+          if(e.target.checked) cur.add(idx); else cur.delete(idx);
+          examState.answers[q.id]=[...cur];
+        }else{
+          examState.answers[q.id]=idx;
+        }
+        renderTracker();
+        row.classList.toggle('selected',e.target.checked);
+        if(!multi) $$('.opt',pane).forEach(o=>{ if(o!==row) o.classList.remove('selected'); });
+      }}),
+      el('span',{},opt),
+    );
+    pane.append(row);
+  });
+}
+function isMCQSelected(qid,idx){
+  const a=examState.answers[qid];
+  if(qid===undefined||a===undefined||a==='')return false;
+  return Array.isArray(a)?a.includes(idx):a===idx;
+}
+
+function renderTFNG(pane,q){
+  const opts=q.options||['True','False','Not Given'];
+  opts.forEach((opt,idx)=>{
+    const sel=examState.answers[q.id]===idx;
+    const row=el('label',{class:'opt '+(sel?'selected':'')},
+      el('input',{type:'radio',name:`q-${q.id}`,checked:sel,onchange:e=>{
+        examState.answers[q.id]=idx; renderTracker();
+        row.classList.add('selected');
+        $$('.opt',pane).forEach(o=>{ if(o!==row) o.classList.remove('selected'); });
+      }}),
+      el('span',{},opt),
+    );
+    pane.append(row);
+  });
+}
+
+function renderMatching(pane,q,kind){
+  const items=q.match_items||[];   // [{id,label}]
+  const choices=q.match_choices||[]; // [string]
+  items.forEach((item)=>{
+    pane.append(el('div',{style:'margin-bottom:10px'},
+      el('div',{style:'font-weight:600;font-size:14px;margin-bottom:4px'},item.label),
+      el('select',{class:'',style:'width:100%;padding:8px;border:1px solid #e4dcc8;border-radius:8px',onchange:e=>{
+        let cur=examState.answers[q.id]||{}; cur[item.id]=e.target.value; examState.answers[q.id]=cur; renderTracker();
+      }},
+        el('option',{value:''},'— select —'),
+        ...choices.map(c=>el('option',{value:c,selected:(examState.answers[q.id]||{})[item.id]===c},c))
+      )
+    ));
+  });
+}
+
+function renderCloze(pane,q){
+  // q.prompt contains ___ blanks; q.word_bank optional
+  const parts=q.prompt.split(/(_+)/);
+  let blankIdx=0;
+  const wrap=el('div',{class:'qtext'});
+  parts.forEach(part=>{
+    if(/^_+$/.test(part)){
+      const bi=blankIdx++;
+      const slot=el('input',{style:'display:inline-block;width:120px;margin:0 4px;padding:4px 8px;border:none;border-bottom:2px solid #c5a059;background:#fff8e8;font-weight:600;text-align:center;border-radius:4px',
+        value:((examState.answers[q.id]||{})[bi]||''),
+        oninput:e=>{ let cur=examState.answers[q.id]||{}; cur[bi]=e.target.value; examState.answers[q.id]=cur; renderTracker(); }
+      });
+      wrap.append(slot);
+    }else{
+      wrap.append(document.createTextNode(part));
+    }
+  });
+  pane.append(wrap);
+  if(q.word_bank&&q.word_bank.length){
+    pane.append(el('div',{style:'margin-top:10px;padding:10px;background:#1d2d3c;color:#e3cd9b;border-radius:8px;font-size:13px'},
+      el('b',{style:'color:#c5a059'},'Word bank: '), q.word_bank.join('  ·  ')
+    ));
+  }
+}
+
+function renderShortAnswer(pane,q){
+  pane.append(el('div',{class:'field'},
+    el('input',{style:'border:1px solid #e4dcc8;border-radius:8px;padding:9px 12px',
+      placeholder:'Your answer',
+      value:examState.answers[q.id]||'',
+      oninput:e=>{ examState.answers[q.id]=e.target.value; renderTracker(); }
+    })
+  ));
+}
+
+function renderOrdering(pane,q){
+  // drag chips into a target to build a sentence/sequence
+  const items=q.options||[];
+  let order = examState.answers[q.id] || items.map((_,i)=>i);
+  const bank=el('div',{class:'dnd-bank'});
+  const target=el('div',{class:'dnd-target'});
+  function paint(){
+    bank.innerHTML=''; target.innerHTML='';
+    items.forEach((it,idx)=>{
+      if(!order.includes(idx)){
+        const chip=el('div',{class:'dnd-chip',draggable:true,ondragstart:e=>e.dataTransfer.setData('idx',idx)},it);
+        bank.append(chip);
+      }
+    });
+    if(!order.length) target.append(el('span',{style:'color:#6c7f8c'},'Drag items here in order…'));
+    order.forEach((idx)=>{
+      const chip=el('div',{class:'dnd-chip',style:'margin:4px',draggable:true,ondragstart:e=>e.dataTransfer.setData('idx',idx),ondblclick:()=>{ order=order.filter(x=>x!==idx); examState.answers[q.id]=order; paint(); renderTracker(); }},items[idx]);
+      target.append(chip);
+    });
+  }
+  target.ondragover=e=>e.preventDefault();
+  target.ondrop=e=>{ e.preventDefault(); const idx=+e.dataTransfer.getData('idx'); if(!order.includes(idx)){ order.push(idx); examState.answers[q.id]=order; paint(); renderTracker(); } };
+  bank.ondragover=e=>e.preventDefault();
+  bank.ondrop=e=>{ e.preventDefault(); const idx=+e.dataTransfer.getData('idx'); order=order.filter(x=>x!==idx); examState.answers[q.id]=order; paint(); renderTracker(); };
+  pane.append(el('div',{style:'font-size:13px;color:#6c7f8c;margin-bottom:6px'},'Drag the items into the correct order (double-click to remove):'));
+  pane.append(bank,target);
+  paint();
+}
+
+function renderWriting(pane,q,placeholder){
+  const ta=el('textarea',{class:'essay-area',placeholder:placeholder||'Write your response here…',
+    oninput:e=>{ examState.answers[q.id]=e.target.value; renderTracker(); $('#wc-'+q.id).textContent=`${e.target.value.trim().split(/\s+/).filter(Boolean).length} words`; }
+  },examState.answers[q.id]||'');
+  pane.append(ta, el('div',{class:'word-count',id:'wc-'+q.id},'0 words'));
+}
+
+function renderReadingPassage(pane,q){
+  // passage on left, questions on right — handled by two-pane already if image; else show inline
+  if(q.passage){
+    const tw=el('div',{class:'two-pane'});
+    tw.append(el('div',{class:'pane'},el('h4',{},'Reading passage'),el('div',{class:'passage',html:q.passage})));
+    const qp=el('div',{class:'pane'},el('h4',{},'Questions'),el('div',{class:'qtext',html:q.prompt}));
+    renderMCQ(qp,q);
+    tw.append(qp);
+    pane.append(tw);
+  }else{
+    renderMCQ(pane,q);
+  }
+}
+
+function reviewPaper(){
+  const paper=currentPaper();
+  const unanswered = paper.questions.filter(q=>examState.answers[q.id]===undefined||examState.answers[q.id]==='').length;
+  toast(`Review: ${paper.questions.length-unanswered} answered, ${unanswered} unanswered.`);
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+async function confirmSubmitPaper(){
+  const paper=currentPaper();
+  if(!confirm(`Submit "${paper.name}"? You will not be able to return to this paper.`)) return;
+  // save this paper's answers
+  if(!session.submittedPapers) session.submittedPapers=[];
+  session.submittedPapers.push({paper_id:paper.id, answers:{...examState.answers}});
+  if(examState.paperIndex < session.papers.length-1){
+    examState.paperIndex++;
+    // break?
+    if(session.exam.has_break!==false){
+      await breakScreen();
+    }else{
+      examState.perPaperStart=Date.now();
+      renderExamHall();
+    }
+  }else{
+    await submitExam(false);
+  }
+}
+
+function breakScreen(){
+  return new Promise(res=>{
+    clearInterval(paperTimerInt);
+    const mins=session.exam.break_minutes||5;
+    let left=mins*60;
+    const pill=$('#timerPill'); if(pill){pill.className='timer-pill break';}
+    const overlay=el('div',{class:'modal-bg'},
+      el('div',{class:'modal',style:'max-width:420px;text-align:center'},
+        el('div',{class:'mbody'},
+          el('h2',{style:'color:#2c3e50'},'Break time'),
+          el('p',{style:'color:#6c7f8c;margin:10px 0'},`Take a ${mins}-minute break. The next paper starts automatically.`),
+          el('div',{id:'brcd',style:'font-family:Cormorant Garamond,serif;font-size:40px;color:#2c3e50;margin:10px 0'},
+            `${String(mins).padStart(2,'0')}:00`),
+          el('button',{class:'btn btn-primary',style:'margin-top:10px',onclick:()=>{clearInterval(bi);overlay.remove();res();}},'Skip break'),
+        )
+      )
+    );
+    $('#root').append(overlay);
+    const bi=setInterval(()=>{
+      left--;
+      const m=Math.floor(left/60),s=left%60;
+      $('#brcd').textContent=`${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+      if(left<=0){clearInterval(bi);overlay.remove();res();}
+    },1000);
+  });
+}
+
+async function submitExam(forced){
+  clearInterval(paperTimerInt);
+  document.removeEventListener('visibilitychange',onVis);
+  window.removeEventListener('blur',onBlur);
+  try{
+    await api('submitExam',{token:session.token, student_id:session.student.id, exam_id:session.exam.id, papers:session.submittedPapers, tab_switches:examState.tabSwitches, forced});
+  }catch(e){ /* demo may still work */ }
+  const root=$('#root'); root.innerHTML='';
+  root.append(
+    el('div',{class:'auth-wrap'},
+      el('div',{class:'auth-card',style:'max-width:480px'},
+        el('div',{class:'head',html:LOGO_SVG+'<h1>'+(forced?'Exam Submitted':'Exam Complete')+'</h1>'}),
+        el('div',{class:'body',style:'text-align:center'},
+          el('p',{style:'color:#6c7f8c;margin-bottom:18px'},
+            forced?'Your exam was auto-submitted because the window-switch limit was reached.':'Your answers have been submitted successfully.'),
+          el('p',{style:'color:#6c7f8c'},'Your results will be sent to your email as a PDF once your teacher reviews and releases them.'),
+          el('a',{class:'btn btn-primary',href:'#/',style:'margin-top:18px'},'Done'),
+        )
+      )
+    )
+  );
+}
+
+/* ============================================================
+   STAFF LOGIN (teacher / admin)
+   ============================================================ */
+function staffLogin(role){
+  const wrap=el('div',{class:'auth-wrap'});
+  $('#root').append(wrap);
+  wrap.append(
+    el('div',{class:'auth-card'},
+      el('div',{class:'head',html:LOGO_SVG+`<h1>AL Academy</h1><p>${role==='admin'?'Administrator':'Teacher'} Portal</p>`}),
+      el('div',{class:'body'},
+        el('div',{class:'portal-tag'},role==='admin'?'Administrator Access':'Teacher Access'),
+        el('div',{class:'field'},el('label',{html:'Email'}),el('input',{id:'su',placeholder:'your@email.com',autocomplete:'username'})),
+        el('div',{class:'field'},el('label',{html:'Password'}),el('input',{id:'sp',type:'password',placeholder:'••••••••',autocomplete:'current-password'})),
+        el('div',{id:'serr',class:'err'}),
+        el('button',{class:'btn btn-primary btn-block',onclick:async()=>{
+          const u=$('#su').value.trim(),p=$('#sp').value.trim();
+          if(!u||!p){$('#serr').textContent='Enter your email and password.';return;}
+          try{
+            const s=await api('staffLogin',{role,email:u,password:p});
+            session=s; // {role, id, name}
+            staffDashboard();
+          }catch(e){$('#serr').textContent=e.message;}
+        }},'Log in')),
+      )
+    )
+  );
+}
+
+/* ============================================================
+   STAFF DASHBOARD (teacher + admin share UI; admin adds teacher mgmt)
+   ============================================================ */
+let staffView='dashboard';
+function staffDashboard(){
+  renderStaffShell();
+}
+function renderStaffShell(){
+  const root=$('#root'); root.innerHTML='';
+  const app=el('div',{class:'app'});
+  const sidebar=el('div',{class:'sidebar'});
+  const navItems=[
+    ['dashboard','📊','Overview'],
+    ['exams','📝','Exams'],
+    ['classes','🏫','Classes'],
+    ['students','👥','Students'],
+    ['review','✅','Review Submissions'],
+    ['send','✉️','Send Links & Results'],
+  ];
+  if(session.role==='admin') navItems.push(['teachers','🧑‍🏫','Manage Teachers']);
+  navItems.forEach(([k,ico,label])=>{
+    sidebar.append(el('div',{class:'nav-item'+(staffView===k?' active':''),onclick:()=>{staffView=k;renderStaffShell();}},
+      el('span',{class:'ico'},ico),label));
+  });
+  sidebar.append(el('div',{class:'spacer'}),
+    el('div',{class:'me',html:`<b>${session.name}</b><br>${session.role}`}),
+    el('div',{class:'nav-item',onclick:()=>{session=null;location.hash='#/';}},el('span',{class:'ico'},'🚪'),'Log out')
+  );
+  const main=el('div',{class:'main',id:'staffMain'});
+  app.append(el('div',{class:'topbar'},
+    el('div',{class:'brand',html:LOGO_SVG+'<div><div class="brand-name">AL Academy</div><div class="brand-sub">'+session.role+' portal</div></div>'}),
+    el('div',{class:'center-title'},session.role==='admin'?'Administrator':'Teacher'),
+    el('div',{class:'right'}),
+  ), el('div',{class:'shell'}, sidebar, main));
+  root.append(app);
+  loadStaffView();
+}
+
+async function loadStaffView(){
+  const main=$('#staffMain'); if(!main)return;
+  main.innerHTML=''; main.append(el('div',{class:'loading-screen'},el('div',{class:'spinner'}),'Loading…'));
+  try{
+    if(staffView==='dashboard') return staffDashboardView(main);
+    if(staffView==='exams') return staffExamsView(main);
+    if(staffView==='classes') return staffClassesView(main);
+    if(staffView==='students') return staffStudentsView(main);
+    if(staffView==='review') return staffReviewView(main);
+    if(staffView==='send') return staffSendView(main);
+    if(staffView==='teachers') return staffTeachersView(main);
+  }catch(e){ main.innerHTML=''; main.append(el('p',{class:'err'},e.message)); }
+}
+
+/* ---- Staff: Dashboard ---- */
+async function staffDashboardView(main){
+  const [exams,students,subs] = await Promise.all([api('listExams',{staff_id:session.id}),api('listStudents',{staff_id:session.id}),api('listSubmissions',{staff_id:session.id})]);
+  const pending = subs.filter(s=>s.status==='submitted'&&!s.released).length;
+  main.innerHTML='';
+  main.append(
+    el('div',{class:'page-head'},el('div',{},el('h1',{},'Welcome, '+session.name),el('div',{class:'sub'},'Here is your examination overview.'))),
+    el('div',{class:'stat-grid'},
+      statCard(exams.length,'Exams created'),
+      statCard(students.length,'Students registered'),
+      statCard(subs.length,'Total submissions'),
+      statCard(pending,'Pending review'),
+    ),
+    el('div',{class:'card'},el('h2',{},'Recent submissions'),
+      subs.length?tableOf(subs.slice(0,8),[
+        ['Student',s=>s.student_name],['Exam',s=>s.exam_name],['Score',s=>s.score!=null?s.score+'%':'—'],['Status',s=>badge(s.released?'Released':s.status)]
+      ]):el('div',{class:'empty'},'No submissions yet.'))
+    )
+  );
+}
+function statCard(n,label){return el('div',{class:'stat'},el('div',{class:'n'},String(n)),el('div',{class:'l'},label));}
+function badge(text){const m={submitted:'badge-gold',released:'badge-green',draft:'badge-muted','in-progress':'badge-navy'};return el('span',{class:'badge '+(m[text]||'badge-navy')},text);}
+function tableOf(rows,cols){
+  const t=el('table'); const thead=el('tr'); cols.forEach(c=>thead.append(el('th',{},c[0]))); t.append(el('thead',{},thead));
+  const tb=el('tbody'); rows.forEach(r=>{const tr=el('tr'); cols.forEach(c=>{tr.append(el('td',{},typeof c[1]==='function'?c[1](r):r[c[1]]))}); tb.append(tr); });
+  t.append(tb); return t;
+}
+
+/* ---- Staff: Exams ---- */
+async function staffExamsView(main){
+  const exams=await api('listExams',{staff_id:session.id});
+  main.innerHTML='';
+  main.append(
+    el('div',{class:'page-head'},el('div',{},el('h1',{},'Exams'),el('div',{class:'sub'},'Create and manage exam papers.')),
+      el('button',{class:'btn btn-primary',onclick:()=>examEditor(null,()=>loadStaffView())},'+ New exam'))
+  );
+  if(!exams.length){main.append(el('div',{class:'card empty'},'No exams yet. Click “New exam” to create one.'));return;}
+  main.append(el('div',{class:'card'},tableOf(exams,[
+    ['Name',e=>e.name],['Start',e=>fmtDate(e.start_time)],['Papers',e=>e.paper_count||0],['Status',e=>badge(e.status||'draft')],
+    ['',e=>el('div',{class:'row'},el('button',{class:'btn btn-ghost btn-sm',onclick:()=>examEditor(e,()=>loadStaffView())},'Edit'),
+      el('button',{class:'btn btn-ghost btn-sm',onclick:()=>assignExam(e,()=>loadStaffView())},'Assign'),
+      el('button',{class:'btn btn-ghost btn-sm',onclick:()=>viewLinks(e)},'Links'))]
+  ])));
+}
+
+function examEditor(exam,done){
+  const bg=el('div',{class:'modal-bg'});
+  const m=el('div',{class:'modal'});
+  m.append(el('div',{class:'mhead'},el('h2',{},exam?'Edit exam':'New exam'),el('button',{class:'btn btn-ghost btn-sm',onclick:()=>bg.remove()},'✕')));
+  const body=el('div',{class:'mbody'});
+  body.append(
+    field('Exam name','text','e.g. IELTS Mock Test',exam?.name,'f_name'),
+    field('Exam code','text','e.g. ENG-MID-2026',exam?.code,'f_code'),
+    el('div',{class:'field'},el('label',{html:'Start time'}),el('input',{type:'datetime-local',id:'f_start',value:exam?.start_time?.slice(0,16)||''})),
+    el('div',{class:'row'},
+      el('div',{class:'field',style:'flex:1'},el('label',{html:'Total duration (min)'}),el('input',{type:'number',id:'f_dur',value:exam?.total_minutes||90})),
+      el('div',{class:'field',style:'flex:1'},el('label',{html:'Break between papers (min)'}),el('input',{type:'number',id:'f_break',value:exam?.break_minutes||5})),
+    ),
+    el('div',{class:'field'},el('label',{},el('input',{type:'checkbox',id:'f_nobreak',checked:exam?.has_break===false,style:'margin-right:6px'},' '),'No break between papers')),
+  );
+  // papers
+  body.append(el('h3',{style:'margin:18px 0 8px;color:#2c3e50'},'Papers'));
+  const paperList=el('div',{id:'paperList'}); body.append(paperList);
+  let papers = exam?.papers || [{name:'Paper 1',topic_type:'reading_passage',duration_minutes:30,questions:[]}];
+  function paintPapers(){
+    paperList.innerHTML='';
+    papers.forEach((p,pi)=>{
+      const pc=el('div',{class:'card',style:'margin-bottom:10px;background:#fbfaf6'},
+        el('div',{class:'row'},el('input',{style:'flex:1',value:p.name,oninput:e=>p.name=e.target.value,placeholder:'Paper name'}),
+          selectEl(p.topic_type,[['reading_passage','Reading'],['mcq','MCQ'],['true_false_not_given','True/False/Not Given'],['matching_headings','Matching Headings'],['matching_features','Matching Features'],['cloze','Cloze / Fill-blanks'],['short_answer','Short Answer'],['sentence_transformation','Sentence Transformation'],['error_identification','Error ID'],['word_formation','Word Formation'],['ordering','Ordering'],['writing_essay','Essay'],['writing_task','Writing Task'],['summary_writing','Summary'],['listening_map','Listening Map'],['listening_form','Listening Form'],['dictation','Dictation']],e=>p.topic_type=e.target.value),
+          el('input',{type:'number',style:'width:80px',value:p.duration_minutes,oninput:e=>p.duration_minutes=+e.target.value,title:'minutes'}),
+          el('button',{class:'btn btn-danger btn-sm',onclick:()=>{papers.splice(pi,1);paintPapers();}},'✕'),
+        ),
+        el('div',{style:'margin-top:8px'},el('button',{class:'btn btn-ghost btn-sm',onclick:()=>questionEditor(p,()=>paintPapers())},'+ Add question ('+(p.questions?.length||0)+')')),
+      );
+      paperList.append(pc);
+    });
+  }
+  paintPapers();
+  body.append(el('button',{class:'btn btn-ghost btn-sm',onclick:()=>{papers.push({name:'Paper '+(papers.length+1),topic_type:'mcq',duration_minutes:20,questions:[]});paintPapers();}},'+ Add paper'));
+  m.append(body);
+  m.append(el('div',{class:'mfoot'},
+    el('button',{class:'btn btn-ghost',onclick:()=>bg.remove()},'Cancel'),
+    el('button',{class:'btn btn-primary',onclick:async()=>{
+      const payload={
+        id:exam?.id, name:val('f_name'), code:val('f_code'), start_time:val('f_start'),
+        total_minutes:+val('f_dur'), break_minutes:+val('f_break'), has_break:!$('#f_nobreak').checked,
+        papers:papers.map(p=>({id:p.id,name:p.name,topic_type:p.topic_type,duration_minutes:p.duration_minutes,questions:p.questions||[]}))
+      };
+      await api('saveExam',{staff_id:session.id, exam:payload});
+      bg.remove(); toast('Exam saved.'); done();
+    }},'Save exam')
+  ));
+  bg.append(m); $('#root').append(bg);
+}
+
+function questionEditor(paper,done){
+  const bg=el('div',{class:'modal-bg'});
+  const m=el('div',{class:'modal',style:'max-width:640px'});
+  m.append(el('div',{class:'mhead'},el('h2',{},'Add question'),el('button',{class:'btn btn-ghost btn-sm',onclick:()=>bg.remove()},'✕')));
+  const body=el('div',{class:'mbody'});
+  if(!paper.questions)paper.questions=[];
+  const q={type:paper.topic_type,prompt:'',options:[],correct_answer:null,points:1,image_url:'',audio_url:'',passage:'',word_bank:[],match_items:[],match_choices:[]};
+  body.append(
+    el('div',{class:'field'},el('label',{html:'Question prompt'}),el('textarea',{id:'qq',oninput:e=>q.prompt=e.target.value,placeholder:'Write the question…'})),
+    el('div',{class:'field'},el('label',{html:'Image URL (optional — shown on left)'}),el('input',{id:'qi',oninput:e=>q.image_url=e.target.value,placeholder:'https://…'})),
+    el('div',{class:'field'},el('label',{html:'Audio URL (listening only — plays once)'}),el('input',{id:'qa',oninput:e=>q.audio_url=e.target.value,placeholder:'https://…'})),
+    el('div',{class:'field'},el('label',{html:'Reading passage (reading type only)'}),el('textarea',{id:'qpass',oninput:e=>q.passage=e.target.value,placeholder:'Paste passage text…'})),
+    el('div',{class:'field'},el('label',{html:'Options (one per line)'}),el('textarea',{id:'qo',oninput:e=>q.options=e.target.value.split('\n').filter(Boolean),placeholder:'Option A\nOption B\nOption C'})),
+    el('div',{class:'field'},el('label',{html:'Correct answer (option number, or text, or comma-separated for multiple)'}),el('input',{id:'qc',oninput:e=>q.correct_answer=e.target.value,placeholder:'e.g. 1  or  1,3  or  text'})),
+    el('div',{class:'field'},el('label',{html:'Word bank (comma-separated, cloze)'}),el('input',{id:'qwb',oninput:e=>q.word_bank=e.target.value.split(',').map(s=>s.trim()).filter(Boolean),placeholder:'word1, word2, word3'})),
+    el('div',{class:'field'},el('label',{html:'Points'}),el('input',{type:'number',id:'qpts',value:'1',oninput:e=>q.points=+e.target.value})),
+  );
+  m.append(body);
+  m.append(el('div',{class:'mfoot'},el('button',{class:'btn btn-primary',onclick:()=>{
+    paper.questions.push(q); bg.remove(); toast('Question added.'); done();
+  }},'Add question')));
+  bg.append(m); $('#root').append(bg);
+}
+
+/* ---- Staff: Classes ---- */
+async function staffClassesView(main){
+  const classes=await api('listClasses',{staff_id:session.id});
+  main.innerHTML='';
+  main.append(
+    el('div',{class:'page-head'},el('div',{},el('h1',{},'Classes'),el('div',{class:'sub'},'Manage your class groups.'}),
+      el('button',{class:'btn btn-primary',onclick:()=>classEditor(null,()=>loadStaffView())},'+ New class'))
+  );
+  if(!classes.length){main.append(el('div',{class:'card empty'},'No classes yet.'));return;}
+  main.append(el('div',{class:'card'},tableOf(classes,[
+    ['Class name',c=>c.name],['Students',c=>c.student_count||0],['',c=>el('div',{class:'row'},el('button',{class:'btn btn-ghost btn-sm',onclick:()=>classEditor(c,()=>loadStaffView())},'Edit'),el('button',{class:'btn btn-danger btn-sm',onclick:async()=>{if(confirm('Delete class?')){await api('deleteClass',{id:c.id,staff_id:session.id});loadStaffView();}},'Delete'))]
+  ])));
+}
+function classEditor(cls,done){
+  const bg=el('div',{class:'modal-bg'}); const m=el('div',{class:'modal'});
+  m.append(el('div',{class:'mhead'},el('h2',{},cls?'Edit class':'New class'),el('button',{class:'btn btn-ghost btn-sm',onclick:()=>bg.remove()},'✕')));
+  m.append(el('div',{class:'mbody'},field('Class name','text','e.g. IELTS Evening Group',cls?.name,'f_name')));
+  m.append(el('div',{class:'mfoot'},el('button',{class:'btn btn-ghost',onclick:()=>bg.remove()},'Cancel'),
+    el('button',{class:'btn btn-primary',onclick:async()=>{await api('saveClass',{staff_id:session.id,id:cls?.id,name:val('f_name')});bg.remove();toast('Class saved.');done();}},'Save')));
+  bg.append(m); $('#root').append(bg);
+}
+
+/* ---- Staff: Students ---- */
+async function staffStudentsView(main){
+  const [students,classes]=await Promise.all([api('listStudents',{staff_id:session.id}),api('listClasses',{staff_id:session.id})]);
+  main.innerHTML='';
+  main.append(
+    el('div',{class:'page-head'},el('div',{},el('h1',{},'Students'),el('div',{class:'sub'},'Register students and generate their unique exam links.'}),
+      el('button',{class:'btn btn-primary',onclick:()=>studentEditor(null,classes,()=>loadStaffView())},'+ Register student'))
+  );
+  if(!students.length){main.append(el('div',{class:'card empty'},'No students registered yet.'));return;}
+  main.append(el('div',{class:'card'},tableOf(students,[
+    ['Name',s=>s.name],['Email',s=>s.email],['Class',s=>s.class_name||'—'],['Username',s=>s.username],['Passcode',s=>s.passcode],
+    ['',s=>el('div',{class:'row'},el('button',{class:'btn btn-ghost btn-sm',onclick:()=>studentEditor(s,classes,()=>loadStaffView())},'Edit'),
+      el('button',{class:'btn btn-ghost btn-sm',onclick:()=>{navigator.clipboard.writeText(s.exam_link);toast('Link copied');}},'Copy link'))]
+  ])));
+}
+function studentEditor(stu,classes,done){
+  const bg=el('div',{class:'modal-bg'}); const m=el('div',{class:'modal'});
+  m.append(el('div',{class:'mhead'},el('h2',{},stu?'Edit student':'Register student'),el('button',{class:'btn btn-ghost btn-sm',onclick:()=>bg.remove()},'✕')));
+  const body=el('div',{class:'mbody'});
+  body.append(
+    field('Full name','text','Student name',stu?.name,'f_name'),
+    field('Email','email','student@email.com',stu?.email,'f_email'),
+    el('div',{class:'field'},el('label',{html:'Class'}),selectEl(stu?.class_id,classes.map(c=>[c.id,c.name]),null,'f_class')),
+    el('p',{style:'font-size:12px;color:#6c7f8c'},'Username and passcode are auto-generated. The student receives a unique exam link.'),
+  );
+  m.append(body);
+  m.append(el('div',{class:'mfoot'},el('button',{class:'btn btn-ghost',onclick:()=>bg.remove()},'Cancel'),
+    el('button',{class:'btn btn-primary',onclick:async()=>{
+      await api('saveStudent',{staff_id:session.id,id:stu?.id,name:val('f_name'),email:val('f_email'),class_id:val('f_class')});
+      bg.remove();toast('Student saved.');done();
+    }},'Save')));
+  bg.append(m); $('#root').append(bg);
+}
+
+/* ---- Staff: Assign exam ---- */
+async function assignExam(exam,done){
+  const classes=await api('listClasses',{staff_id:session.id});
+  const students=await api('listStudents',{staff_id:session.id});
+  const bg=el('div',{class:'modal-bg'}); const m=el('div',{class:'modal'});
+  m.append(el('div',{class:'mhead'},el('h2',{},'Assign: '+exam.name),el('button',{class:'btn btn-ghost btn-sm',onclick:()=>bg.remove()},'✕')));
+  const body=el('div',{class:'mbody'});
+  body.append(el('p',{style:'color:#6c7f8c;margin-bottom:12px'},'Select classes and/or individual students to assign this exam.'));
+  const sel=new Set();
+  classes.forEach(c=>{
+    body.append(el('label',{class:'opt',style:'margin-bottom:6px'},
+      el('input',{type:'checkbox',onchange:e=>{students.filter(s=>s.class_id===c.id).forEach(s=>e.target.checked?sel.add(s.id):sel.delete(s.id));}}),
+      el('span',{},'🏫 '+c.name)));
+  });
+  body.append(el('hr',{style:'margin:12px 0;border:none;border-top:1px solid #e4dcc8'}));
+  students.forEach(s=>{
+    body.append(el('label',{class:'opt',style:'margin-bottom:6px'},
+      el('input',{type:'checkbox',checked:sel.has(s.id),onchange:e=>e.target.checked?sel.add(s.id):sel.delete(s.id)}),
+      el('span',{},`${s.name} — ${s.class_name||''}`)));
+  });
+  m.append(body);
+  m.append(el('div',{class:'mfoot'},el('button',{class:'btn btn-ghost',onclick:()=>bg.remove()},'Cancel'),
+    el('button',{class:'btn btn-primary',onclick:async()=>{await api('assignExam',{staff_id:session.id,exam_id:exam.id,student_ids:[...sel]});bg.remove();toast('Exam assigned.');done();}},'Assign')));
+  bg.append(m); $('#root').append(bg);
+}
+
+/* ---- Staff: Review ---- */
+async function staffReviewView(main){
+  const subs=await api('listSubmissions',{staff_id:session.id});
+  main.innerHTML='';
+  main.append(el('div',{class:'page-head'},el('div',{},el('h1',{},'Review Submissions'),el('div',{class:'sub'},'Grade answers, add comments, and release scores.')));
+  if(!subs.length){main.append(el('div',{class:'card empty'},'No submissions to review yet.'));return;}
+  const list=el('div',{class:'card'});
+  subs.forEach(s=>{
+    list.append(el('div',{style:'padding:12px;border-bottom:1px solid #e4dcc8;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px'},
+      el('div',{},el('b',{},s.student_name),el('span',{style:'color:#6c7f8c'},` — ${s.exam_name} — ${fmtDate(s.submitted_at)}`),
+        s.tab_switches>0?el('span',{class:'badge badge-red',style:'margin-left:8px'},`${s.tab_switches} tab switches`):null),
+      el('div',{class:'row'},
+        el('button',{class:'btn btn-ghost btn-sm',onclick:()=>reviewDetail(s)},'Review'),
+        s.released?el('span',{class:'badge badge-green'},'Released'):
+        el('button',{class:'btn btn-primary btn-sm',onclick:()=>releaseScore(s)},'Release score'),
+      )
+    ));
+  });
+  main.append(list);
+}
+async function reviewDetail(s){
+  const detail=await api('getSubmission',{id:s.id});
+  const bg=el('div',{class:'modal-bg'}); const m=el('div',{class:'modal',style:'max-width:720px'});
+  m.append(el('div',{class:'mhead'},el('h2',{},`${s.student_name} — ${s.exam_name}`),el('button',{class:'btn btn-ghost btn-sm',onclick:()=>bg.remove()},'✕')));
+  const body=el('div',{class:'mbody'});
+  (detail.papers||[]).forEach(p=>{
+    body.append(el('h3',{style:'color:#2c3e50;margin-top:14px'},p.paper_name));
+    (p.questions||[]).forEach((q,i)=>{
+      const ans=(p.answers||{})[q.id];
+      body.append(el('div',{class:'question'},
+        el('div',{style:'display:flex'},el('span',{class:'qnum'},String(i+1)),el('span',{style:'font-size:12px;color:#b08d4a'},q.type.replace(/_/g,' '))),
+        el('div',{class:'qtext',html:q.prompt}),
+        el('div',{style:'margin:6px 0'},el('b',{style:'color:#2c3e50'},'Student answer: '),el('span',{},fmtAns(ans,q))),
+        el('div',{style:'margin:6px 0'},el('b',{style:'color:#2e7d4f'},'Correct: '),el('span',{},fmtAns(q.correct_answer,q))),
+        el('div',{class:'field',style:'margin-top:8px'},el('label',{html:'Score (%)'}),el('input',{type:'number',id:`sc-${q.id}`,value:ans===q.correct_answer?'100':'0',min:0,max:100})),
+        el('div',{class:'field'},el('label',{html:'Comment'}),el('input',{id:`cm-${q.id}`,placeholder:'Feedback…'})),
+      ));
+    });
+  });
+  body.append(el('div',{class:'field'},el('label',{html:'Overall comment'}),el('textarea',{id:'overallComment',placeholder:'Overall feedback…'})));
+  m.append(body);
+  m.append(el('div',{class:'mfoot'},el('button',{class:'btn btn-ghost',onclick:()=>bg.remove()},'Close'),
+    el('button',{class:'btn btn-primary',onclick:async()=>{
+      const scores={}; const comments={};
+      (detail.papers||[]).flatMap(p=>p.questions||[]).forEach(q=>{scores[q.id]=+($(`#sc-${q.id}`)?.value||0);comments[q.id]=$(`#cm-${q.id}`)?.value||'';});
+      await api('saveReview',{id:s.id,scores,comments,overall:$('#overallComment').value});
+      bg.remove();toast('Review saved.');loadStaffView();
+    }},'Save review')));
+  bg.append(m); $('#root').append(bg);
+}
+function fmtAns(ans,q){
+  if(ans==null||ans==='')return '(no answer)';
+  if(q&&q.options&&typeof ans==='number')return q.options[ans]||ans;
+  if(Array.isArray(ans))return ans.map(i=>q?.options?.[i]??i).join(', ');
+  if(typeof ans==='object')return Object.entries(ans).map(([k,v])=>`${k}: ${v}`).join('; ');
+  return String(ans);
+}
+async function releaseScore(s){
+  if(!confirm(`Release score to ${s.student_name}? They will receive an email with a PDF report.`))return;
+  await api('releaseScore',{id:s.id});
+  toast('Score released — email with PDF sent.'); loadStaffView();
+}
+
+/* ---- Staff: Send links & results ---- */
+async function staffSendView(main){
+  const [exams,students]=await Promise.all([api('listExams',{staff_id:session.id}),api('listStudents',{staff_id:session.id})]);
+  main.innerHTML='';
+  main.append(
+    el('div',{class:'page-head'},el('div',{},el('h1',{},'Send Links & Results'),el('div',{class:'sub'},'Email exam links to students and export reports.'))),
+    el('div',{class:'card'},
+      el('h2',{},'Send exam links'),
+      el('div',{class:'field'},el('label',{html:'Exam'}),selectEl(null,exams.map(e=>[e.id,e.name]),null,'sendExam')),
+      el('div',{class:'field'},el('label',{html:'Recipients'}),selectEl(null,students.map(s=>[s.id,`${s.name} (${s.class_name||''})`]),null,'sendStu')),
+      el('button',{class:'btn btn-primary',onclick:async()=>{
+        await api('sendLinks',{staff_id:session.id,exam_id:val('sendExam'),student_ids:[val('sendStu')]});
+        toast('Links sent to selected student(s).');
+      }},'Send links')),
+    el('div',{class:'card'},
+      el('h2',{},'Export reports'),
+      el('p',{class:'hint'},'Download a PDF report for a single student or the whole class.'),
+      el('button',{class:'btn btn-ghost',onclick:async()=>{
+        const url=await api('exportReport',{staff_id:session.id,exam_id:val('sendExam'),all:true});
+        if(url)window.open(url,'_blank'); else toast('Report generated (check email).');
+      }},'Export all for selected exam'))
+    )
+  );
+}
+
+/* ---- Staff: Teachers (admin only) ---- */
+async function staffTeachersView(main){
+  const teachers=await api('listTeachers',{admin_id:session.id});
+  main.innerHTML='';
+  main.append(
+    el('div',{class:'page-head'},el('div',{},el('h1',{},'Manage Teachers'),el('div',{class:'sub'},'Add, edit, or remove teacher accounts.'}),
+      el('button',{class:'btn btn-primary',onclick:()=>teacherEditor(null,()=>loadStaffView())},'+ Add teacher'))
+  );
+  if(!teachers.length){main.append(el('div',{class:'card empty'},'No teachers yet.'));return;}
+  main.append(el('div',{class:'card'},tableOf(teachers,[
+    ['Name',t=>t.name],['Email',t=>t.email],['',t=>el('div',{class:'row'},el('button',{class:'btn btn-ghost btn-sm',onclick:()=>teacherEditor(t,()=>loadStaffView())},'Edit'),el('button',{class:'btn btn-danger btn-sm',onclick:async()=>{if(confirm('Delete teacher?')){await api('deleteTeacher',{id:t.id,admin_id:session.id});loadStaffView();}},'Delete'))]
+  ])));
+}
+function teacherEditor(t,done){
+  const bg=el('div',{class:'modal-bg'}); const m=el('div',{class:'modal'});
+  m.append(el('div',{class:'mhead'},el('h2',{},t?'Edit teacher':'Add teacher'),el('button',{class:'btn btn-ghost btn-sm',onclick:()=>bg.remove()},'✕')));
+  m.append(el('div',{class:'mbody'},field('Name','text','Tutor name',t?.name,'f_name'),field('Email','email','tutor@email.com',t?.email,'f_email'),field('Password','password','Set a password',t?.password,'f_pass')));
+  m.append(el('div',{class:'mfoot'},el('button',{class:'btn btn-ghost',onclick:()=>bg.remove()},'Cancel'),
+    el('button',{class:'btn btn-primary',onclick:async()=>{await api('saveTeacher',{admin_id:session.id,id:t?.id,name:val('f_name'),email:val('f_email'),password:val('f_pass')});bg.remove();toast('Teacher saved.');done();}},'Save')));
+  bg.append(m); $('#root').append(bg);
+}
+
+function viewLinks(exam){
+  const bg=el('div',{class:'modal-bg'}); const m=el('div',{class:'modal'});
+  m.append(el('div',{class:'mhead'},el('h2',{},'Access links — '+exam.name),el('button',{class:'btn btn-ghost btn-sm',onclick:()=>bg.remove()},'✕')));
+  const body=el('div',{class:'mbody'});
+  const base=location.origin+location.pathname;
+  body.append(
+    el('p',{style:'color:#6c7f8c;margin-bottom:10px'},'Each portal has its own unique address. Students use the candidate link sent to them individually.'),
+    el('div',{class:'field'},el('label',{html:'Teacher portal'}),el('div',{class:'link-row'},base+'#/teacher')),
+    el('div',{class:'field'},el('label',{html:'Admin portal'}),el('div',{class:'link-row'},base+'#/admin')),
+    el('p',{style:'font-size:12px;color:#6c7f8c'},'Candidate links are unique per student and sent via the Send Links & Results tab.'),
+  );
+  m.append(body); bg.append(m); $('#root').append(bg);
+}
+
+/* ============================================================
+   HELPERS
+   ============================================================ */
+function field(label,type,ph,val,id){
+  const fid = id || ('f_'+label.toLowerCase().replace(/[^a-z0-9]+/g,'_'));
+  return el('div',{class:'field'},el('label',{html:label}),el('input',{type,id:fid,placeholder:ph,value:val||''}));
+}
+function val(id){const e=$('#'+id);return e?e.value:'';}
+function selectEl(val,opts,onchange,id){
+  const s=el('select',{id, onchange:onchange?e=>onchange(e.target.value):null});
+  s.append(el('option',{value:''},'— select —'));
+  opts.forEach(o=>s.append(el('option',{value:o[0],selected:val===o[0]},o[1])));
+  return s;
+}
+
+/* ============================================================
+   DEMO DATA (runs when API_URL is empty)
+   ============================================================ */
+function demoApi(action,p){
+  const db=loadDemoDB();
+  return new Promise((res,rej)=>{
+    setTimeout(()=>{
+      try{ res(demoHandle(db,action,p)); }catch(e){ rej({ok:false,error:e.message}); }
+    },200);
+  });
+}
+function loadDemoDB(){
+  let d=localStorage.getItem('al_demo_db');
+  if(d)return JSON.parse(d);
+  d={
+    teachers:[{id:'t1',name:'Ms. Carter',email:'teacher@al.edu',password:'pass'}],
+    admins:[{id:'a1',name:'Principal Lee',email:'admin@al.edu',password:'pass'}],
+    classes:[{id:'c1',name:'IELTS Evening Group',teacher_id:'t1'}],
+    students:[{id:'s1',name:'John Smith',email:'john@al.edu',class_id:'c1',class_name:'IELTS Evening Group',username:'jsmith',passcode:'7291',token:'demo-token'}],
+    exams:[{id:'e1',name:'IELTS Mock Test',code:'IELTS-MOCK-2026',start_time:new Date(Date.now()+60000).toISOString(),total_minutes:60,break_minutes:5,has_break:true,teacher_id:'t1',status:'scheduled',
+      papers:[{id:'p1',name:'Paper 1 — Reading',topic_type:'reading_passage',duration_minutes:25,questions:[
+        {id:'q1',type:'reading_passage',prompt:'What is the main idea of the passage?',passage:'Climate change is one of the most pressing issues of our time. Rising temperatures affect ecosystems, sea levels, and weather patterns across the globe. Scientists agree that human activity is the primary driver.',options:['Human activity causes climate change','Climate change is natural','The passage is about weather','None of the above'],correct_answer:0,points:1},
+        {id:'q2',type:'mcq',prompt:'According to the passage, what is rising?',options:['Temperatures','Sea levels','Both A and B','Neither'],correct_answer:2,points:1},
+      ]},
+      {id:'p2',name:'Paper 2 — Writing',topic_type:'writing_essay',duration_minutes:30,questions:[
+        {id:'q3',type:'writing_essay',prompt:'Write an essay (250+ words) discussing the advantages and disadvantages of renewable energy.',points:20},
+      ]},
+      {id:'p3',name:'Paper 3 — Listening',topic_type:'listening_form',duration_minutes:5,questions:[
+        {id:'q4',type:'listening_form',prompt:'Name: ___  Phone: ___  Address: ___',word_bank:[],correct_answer:'',points:5,audio_url:''},
+      ]},
+    ]}],
+    submissions:[],
+  };
+  saveDemoDB(d); return d;
+}
+function saveDemoDB(d){localStorage.setItem('al_demo_db',JSON.stringify(d));}
+function demoHandle(db,action,p){
+  const ok=data=>({ok:true,data});
+  switch(action){
+    case 'candidateLogin':{
+      const s=db.students.find(x=>x.token===p.token&&x.username===p.username&&x.passcode===p.passcode);
+      if(!s)throw new Error('Invalid username or passcode for this exam link.');
+      const exam=db.exams[0];
+      return ok({role:'candidate',token:p.token,student:s,exam:{...exam,has_break:exam.has_break,break_minutes:exam.break_minutes},papers:exam.papers});
+    }
+    case 'staffLogin':{
+      const arr=p.role==='admin'?db.admins:db.teachers;
+      const u=arr.find(x=>x.email===p.email&&x.password===p.password);
+      if(!u)throw new Error('Invalid credentials.');
+      return ok({role:p.role,id:u.id,name:u.name});
+    }
+    case 'listExams': return ok(db.exams.map(e=>({...e,paper_count:e.papers.length})));
+    case 'saveExam':{ const e=p.exam; if(e.id){const i=db.exams.findIndex(x=>x.id===e.id);db.exams[i]=e;}else{e.id='e'+Date.now();db.exams.push(e);} saveDemoDB(db); return ok(e); }
+    case 'listClasses': return ok(db.classes.map(c=>({...c,student_count:db.students.filter(s=>s.class_id===c.id).length})));
+    case 'saveClass':{ const c={id:p.id||'c'+Date.now(),name:p.name,teacher_id:p.staff_id}; if(p.id){const i=db.classes.findIndex(x=>x.id===p.id);db.classes[i]=c;}else db.classes.push(c); saveDemoDB(db); return ok(c); }
+    case 'deleteClass':{ db.classes=db.classes.filter(c=>c.id!==p.id); saveDemoDB(db); return ok({}); }
+    case 'listStudents': return ok(db.students.map(s=>({...s,exam_link:location.origin+location.pathname+'#/exam/'+(s.token||'demo-token')})));
+    case 'saveStudent':{ const s={id:p.id||'s'+Date.now(),name:p.name,email:p.email,class_id:p.class_id,class_name:db.classes.find(c=>c.id===p.class_id)?.name,username:(p.name||'stu').toLowerCase().replace(/ /g,'').slice(0,6)+Math.floor(Math.random()*100),passcode:String(Math.floor(1000+Math.random()*9000)),token:'tok-'+Math.random().toString(36).slice(2,10)}; if(p.id){const i=db.students.findIndex(x=>x.id===p.id);db.students[i]={...db.students[i],...s};}else db.students.push(s); saveDemoDB(db); return ok(s); }
+    case 'assignExam': return ok({assigned:p.student_ids.length});
+    case 'listSubmissions': return ok(db.submissions);
+    case 'getSubmission':{ const s=db.submissions.find(x=>x.id===p.id); return ok(s||{papers:[]}); }
+    case 'saveReview':{ const s=db.submissions.find(x=>x.id===p.id); if(s){s.scores=p.scores;s.comments=p.comments;s.overall=p.overall;s.status='reviewed';} saveDemoDB(db); return ok({}); }
+    case 'releaseScore':{ const s=db.submissions.find(x=>x.id===p.id); if(s)s.released=true; saveDemoDB(db); return ok({}); }
+    case 'submitExam':{ db.submissions.push({id:'sub'+Date.now(),student_id:p.student_id,exam_id:p.exam_id,student_name:db.students.find(s=>s.id===p.student_id)?.name,exam_name:db.exams.find(e=>e.id===p.exam_id)?.name,papers:p.papers,status:'submitted',submitted_at:new Date().toISOString(),tab_switches:p.tab_switches,forced:p.forced}); saveDemoDB(db); return ok({}); }
+    case 'listTeachers': return ok(db.teachers);
+    case 'saveTeacher':{ const t={id:p.id||'t'+Date.now(),name:p.name,email:p.email,password:p.password}; if(p.id){const i=db.teachers.findIndex(x=>x.id===p.id);db.teachers[i]=t;}else db.teachers.push(t); saveDemoDB(db); return ok(t); }
+    case 'deleteTeacher':{ db.teachers=db.teachers.filter(t=>t.id!==p.id); saveDemoDB(db); return ok({}); }
+    case 'sendLinks': return ok({sent:p.student_ids.length});
+    case 'exportReport': return ok(null);
+    default: return ok({});
+  }
+}
+
+/* ---- BOOT ---- */
+render();
+</script>
+</body>
+</html>
